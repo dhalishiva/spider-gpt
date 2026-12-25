@@ -10,6 +10,8 @@ On a keyboard, use the arrows or WASD, hold Space to swing, and press Escape to 
 
 ## Build
 
-Use Node.js 20 or newer. Run `npm ci` and `npm run build`. Open `dist/index.html` in a WebGL 2 browser or serve the dist directory on any static host. The build embeds all art, fonts and game code. No runtime network access or server is required.
+Use Node.js 20 or newer. Run `npm ci` and `npm run build`. Open `dist/index.html` in a modern browser or serve the dist directory on any static host. The build embeds all art, fonts and game code. No runtime network access or server is required.
 
 The game uses Three.js (MIT), Anton and Barlow (SIL OFL). License notices are embedded in the build. The cover and facade artwork are AI-generated. The character, trains, rail structures and movement are built in code.
+
+WebGL 2 is recommended. Browsers without it use a lighter Canvas 2D renderer with the same simulation. Use `npm test` to run the gameplay checks.

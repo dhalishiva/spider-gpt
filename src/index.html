@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101419">
+<title>Silk Rush</title>
+<style>
+@font-face{font-family:Anton;src:url(HEADING_FONT)}
+@font-face{font-family:Barlow;src:url(UI_FONT)}
+:root{--gold:#ffcb19;--pad:max(18px,env(safe-area-inset-top));color:white;background:#0b1017;font:16px Barlow,Arial,sans-serif}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden}
+[hidden]{display:none!important}
+button{color:inherit;font:inherit;cursor:pointer;outline-offset:4px;padding:0;border:none;background:transparent;text-transform:uppercase;letter-spacing:1.3px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
+button:active{scale:.96}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.full,canvas{position:fixed;inset:0;width:100%;height:100%}
+#menu{background:#0a1016;isolation:isolate}
+#art{background:url(COVER_ART) center 42%/cover;position:absolute;inset:0;z-index:-2}
+#menu:after{content:'';position:absolute;inset:0;background:linear-gradient(#16101455,transparent 13% 64%,#050a11da 96%);z-index:-1}
+.top{position:absolute;left:max(5vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right));top:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.round,.badge{background:#0c111ce0;box-shadow:0 2px 10px #10132026,inset 0 0 0 1px #fff3;border-radius:50%;width:45px;height:45px}
+.badge{width:auto;display:flex;align-items:center;gap:9px;padding:0 16px;border-radius:26px;font:18px Anton;letter-spacing:.7px}
+.badge svg,.yellow{color:var(--gold)}
+#sound{margin-left:auto}
+#sound.off .loud,#sound:not(.off) .quiet{display:none}
+h1,h2{font:normal 21vw/1.15 Anton;margin:0;letter-spacing:-.035em;transform:skewX(-11deg);text-align:center}
+h1{position:absolute;top:max(11%,calc(var(--pad) + 56px));width:100%;font-size:min(22vw,11.3vh);text-shadow:0 .065em #090e15,-.025em .08em #090e15,0 .1em .16em #27140666;-webkit-text-stroke:.06em #090e15;paint-order:stroke fill}
+h1 span{color:var(--gold);margin-left:.03em}
+.actions{position:absolute;bottom:max(2.5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;width:min(79%,365px);gap:8px}
+.primary{background:var(--gold);color:#0b1016;width:100%;min-height:58px;height:clamp(54px,7.9vh,76px);font:clamp(22px,3.2vh,32px) Anton;letter-spacing:1.1px;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);box-shadow:inset 0 -5px #df9000;gap:16px}
+.primary:hover{background:#ffda47}
+
+.secondary{font-size:14px;text-shadow:0 1px 3px black;padding:0 10px}
+.secondary svg{width:19px}
+#hud{background:linear-gradient(#040b1699,transparent 21%,transparent 79%,#030b1555);pointer-events:none}
+#hud button{pointer-events:auto}
+#meters{font:clamp(25px,4.6vh,44px) Anton;line-height:1;transform:skewX(-8deg);text-shadow:1px 3px 5px #111;text-align:center}
+#meters small{font-size:.6em;margin-left:4px;color:var(--gold)}
+#hud .top{display:grid;grid-template-columns:1fr auto 1fr}
+#hud .badge{justify-self:start;padding:0 11px;height:39px}
+#pause{justify-self:end}
+#web{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));right:max(6%,env(safe-area-inset-right));background:conic-gradient(var(--gold) var(--p,100%),#433d39c9 0);border-radius:50%;width:clamp(76px,21vw,108px);aspect-ratio:1;box-shadow:0 4px 24px #0008;border:2px solid #fff8}
+#web:before{content:'';position:absolute;inset:5px;background:#101821;border-radius:50%}
+#web svg{position:relative;width:60%;height:60%;stroke-width:1.5;color:var(--gold)}
+#web.active:before{background:#fff1}
+#web.active svg{color:black}
+#web small{position:absolute;top:105%;text-shadow:0 2px 4px #000,0 0 4px #000;font-size:14px;white-space:nowrap}
+#hint{position:absolute;bottom:9%;left:5%;max-width:63%;padding:10px 16px;background:#0a1017e6;border-left:4px solid var(--gold);text-transform:uppercase;font-size:clamp(13px,3.5vw,16px);letter-spacing:.8px}
+#modal{display:grid;place-items:center;background:#050a13aa;backdrop-filter:blur(5px);padding:15px}
+.panel{background:#0d151ef7;width:min(390px,95%);text-align:center;box-shadow:0 14px 70px #0008;padding:clamp(15px,4vh,36px) 28px 12px;border-top:5px solid var(--gold)}
+h2{font-size:clamp(34px,7vh,60px)}
+#info{margin:22px 0 25px;color:#c1cbd3;line-height:1.45}
+.row{display:flex;align-items:center;text-align:left;gap:20px;padding:11px 0;border-bottom:1px solid #fff2}
+.row b{color:var(--gold);min-width:55px;font:bold 20px Arial,sans-serif;text-align:center}
+.score{font:42px Anton;color:white}
+#alt{margin-top:6px}
+#failure{background:#101821;display:grid;place-content:center;text-align:center;padding:10vw}
+@media(min-aspect-ratio: 4/5){
+ #art{left:32%;background-position:50% 47%}
+ #menu:after{background:linear-gradient(90deg,#080f16 32%,transparent 62%),linear-gradient(0deg,#0307087a,transparent 30%)}
+ h1{font-size:min(12vw,19vh);width:53%;top:30%;text-align:center}
+ .actions{left:26.5%;bottom:13%;width:min(36%,400px)}
+ #menu .top{left:4%;right:4%}
+}
+@media(max-height:540px){
+ .top{top:10px}
+ .actions{gap:1px;bottom:4%}
+ .primary{min-height:44px;height:46px;font-size:20px}
+ #web{bottom:12%;width:75px}
+ .panel{width:min(92%,530px);padding:10px 20px 4px}
+ .row{padding:4px 0;font-size:14px}
+ .row b{font-size:16px}
+ #info{margin:8px 0}
+ #alt{margin:0}
+ #hint{font-size:13px}
+}
+</style></head><body>
+
+<main id="menu" class="full">
+ <div id="art"></div>
+ <div class="top">
+ <div class="badge" aria-label="Best distance"><svg viewBox="0 0 24 24"><path d="M7 4h10v5c0 9-10 9-10 0zM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 4v4m-4 0h8"/></svg><span id="best">0 M</span></div>
+ <button class="round" id="sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="loud" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="quiet" d="m16 10 5 5m0-5-5 5"/></svg></button>
+ <button class="round" id="expand" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+ </div>
+ <h1>SILK<span>RUSH</span></h1>
+ <div class="actions">
+ <button class="primary" id="start">Start run</button>
+ <button class="secondary" id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v.6m0 3v.1"/></svg>How to play</button>
+ </div>
+</main>
+<div id="hud" class="full" hidden>
+ <div class="top"><div class="badge"><svg viewBox="0 0 24 24" style="stroke-width:4"><circle cx="12" cy="12" r="8"/></svg><span id="count">0</span></div>
+ <div id="meters"><span id="distance">0</span><small>M</small></div>
+ <button class="round" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14m8-14v14"/></svg></button></div>
+ <div id="hint" hidden></div>
+ <button id="web" aria-label="Hold to swing"><svg viewBox="0 0 48 48"><path d="M24 2v44M2 24h44M8 8l32 32M8 40 40 8M24 5Q28 10 37 11Q38 19 43 24Q37 29 37 37Q29 37 24 43Q19 37 11 37Q11 29 5 24Q11 19 11 11Q19 11 24 5ZM24 14Q27 17 31 17Q31 21 34 24Q31 27 31 31Q27 31 24 34Q21 31 17 31Q17 27 14 24Q17 21 17 17Q21 17 24 14Z"/></svg><small id="hold">Hold</small></button>
+</div>
+<div id="modal" class="full" hidden><div class="panel">
+<h2 id="heading"></h2><div id="info"></div>
+<button class="primary" id="go"></button><button class="secondary" id="alt">Main menu</button>
+</div></div>
+<div id="failure" class="full" hidden>3D graphics couldn’t start. Try opening this game in Chrome with WebGL 2 enabled.</div>
+<script>/*GAME*/</script>
+<!-- LICENSES -->
+</body></html>

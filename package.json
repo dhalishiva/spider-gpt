@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.169.0"
+  },
+  "name": "silk-rush",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test.cjs"
+  }
+}
